@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+</head>
+<body>
+
+<h2>Admin Panel</h2>
+
+<button onclick="logout()">Logout</button>
+
+<hr>
+
+<h3>Add Employee</h3>
+
+<input id="name" placeholder="Name"><br><br>
+<input id="email" placeholder="Email"><br><br>
+<input id="position" placeholder="Position"><br><br>
+
+<button onclick="addEmployee()">Add Employee</button>
+
+<hr>
+
+<button onclick="loadEmployees()">Show Employees</button>
+
+<ul id="list"></ul>
+
+<script>
+const BASE_URL = "http://localhost:3000";
+
+// 🔐 CHECK TOKEN
+if (!localStorage.getItem("token")) {
+    alert("Please login first");
+    window.location.href = "index.html";
+}
+
+// ➕ ADD EMPLOYEE
+function addEmployee() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const position = document.getElementById("position").value;
+
+    if (!name || !email || !position) {
+        alert("Fill all fields");
+        return;
+    }
+
+    fetch(BASE_URL + "/employees", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": localStorage.getItem("token")
+        },
+        body: JSON.stringify({ name, email, position })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Employee Added!");
+        console.log(data);
+
+        // clear fields
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("position").value = "";
+
+        loadEmployees();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error adding employee");
+    });
+}
+
+// 📄 LOAD EMPLOYEES
+function loadEmployees() {
+    fetch(BASE_URL + "/employees", {
+        method: "GET",
+        headers: {
+            "Authorization": localStorage.getItem("token")
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        if (!Array.isArray(data)) {
+            alert("Access denied or error");
+            console.log(data);
+            return;
+        }
+
+        data.forEach(emp => {
+            const li = document.createElement("li");
+
+            li.innerHTML = `
+                <b>${emp.name}</b> (${emp.email})
+                <button onclick="deleteEmployee('${emp._id}')">Delete</button>
+            `;
+
+            list.appendChild(li);
+        });
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error loading employees");
+    });
+}
+
+// ❌ DELETE EMPLOYEE
+function deleteEmployee(id) {
+    fetch(BASE_URL + "/employees/" + id, {
+        method: "DELETE",
+        headers: {
+            "Authorization": localStorage.getItem("token")
+        }
+    })
+    .then(() => {
+        alert("Deleted!");
+        loadEmployees();
+    })
+    .catch(err => console.error(err));
+}
+
+// 🚪 LOGOUT
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
