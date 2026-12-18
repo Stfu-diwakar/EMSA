@@ -1,26 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
+  <head>
     <title>EMS Login</title>
-</head>
-<body>
+  </head>
+  <body>
+    <h2>Login</h2>
+    <input id="username" placeholder="Username" />
+    <input id="password" type="password" placeholder="Password" />
+    <button type="button" onclick="login()">Login</button>
 
-<h2>Login</h2>
-<input id="username" placeholder="Username">
-<input id="password" type="password" placeholder="Password">
-<button type="button" onclick="login()">Login</button>
+    <h2>Register</h2>
+    <input id="regUsername" placeholder="Username" />
+    <input id="regPassword" type="password" placeholder="Password" />
 
-<h2>Register</h2>
-<input id="regUsername" placeholder="Username">
-<input id="regPassword" type="password" placeholder="Password">
+    <select id="role">
+      <option value="EMPLOYEE">Employee</option>
+      <option value="ADMIN">Admin</option>
+    </select>
 
-<select id="role">
-    <option value="EMPLOYEE">Employee</option>
-    <option value="ADMIN">Admin</option>
-</select>
+    <button type="button" onclick="register()">Sign Up</button>
 
-<button type="button" onclick="register()">Sign Up</button>
-
-<script src="app.js"></script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>
